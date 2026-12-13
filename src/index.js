@@ -1,16 +1,25 @@
 import dotenv from "dotenv";
 dotenv.config();
+import fs from "fs";
 import express from "express";
 import connectDB from "./config/db.config.js";
 import mainRouter from "./routes/index.js";
 import { globalErrorHandler } from "./middleware/globalErrorHandler.midddleware.js";
 import CustomError from "./shared/utils/CustomError.js";
+import cookieParser from "cookie-parser";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+//folder for static files
+if (!fs.existsSync("uploads")) {
+  fs.mkdirSync("uploads");
+}
+app.use("/uploads", express.static("uploads"));
 
 app.get("/health", (req, res) => {
   return res.status(200).json({

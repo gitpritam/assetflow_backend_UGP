@@ -1,0 +1,3 @@
+const EMPLOYEE_ROLE = ["ADMIN", "MANAGER", "EMPLOYEE"];
+
+export default EMPLOYEE_ROLE;
