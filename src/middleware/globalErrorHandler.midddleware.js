@@ -1,3 +1,4 @@
+import { ZodError } from "zod";
 import CustomError from "../shared/utils/CustomError.js";
 
 /**
@@ -46,6 +47,21 @@ const handleJWTExpiredError = () => {
  */
 const handleSyntaxError = () => {
   return new CustomError("Malformed JSON payload in request body.", 400);
+};
+
+/**
+ *
+ * Handle Zod Validation Errors
+ * Transforms ZodError into a CustomError with structured error details.
+ */
+const handleZodError = (err) => {
+  const errors = err.issues.map((issue) => ({
+    field: issue.path.join("."),
+    message: issue.message,
+    rule: issue.code,
+  }));
+  const message = `Validation error occurred: ${errors.map((e) => e.message).join(". ")}`;
+  return new CustomError(message, 400, errors);
 };
 
 /**
@@ -136,6 +152,9 @@ export const globalErrorHandler = (err, req, res, next) => {
   if (err.name === "TokenExpiredError") error = handleJWTExpiredError();
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     error = handleSyntaxError();
+  }
+  if (err instanceof ZodError) {
+    error = handleZodError(err);
   }
 
   if (env === "production" || env === "prod") {

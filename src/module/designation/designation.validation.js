@@ -1,19 +1,22 @@
 import z from "zod";
 
-const nameSchema = z
-  .string()
-  .trim()
-  .min(2, { message: "Name must be at least 2 characters long" })
-  .max(50, { message: "Name must be at most 50 characters long" });
-
 export const DesignationValidationSchema = z.object({
-  name: nameSchema,
+  name: z
+    .string()
+    .trim()
+    .min(2, { message: "Name must be at least 2 characters long" })
+    .max(50, { message: "Name must be at most 50 characters long" }),
   status: z.boolean().default(true),
 });
 
 export const UpdateDesignationValidationSchema = z
   .object({
-    name: nameSchema.optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, { message: "Name must be at least 2 characters long" })
+      .max(50, { message: "Name must be at most 50 characters long" })
+      .optional(),
     status: z.boolean().optional(),
   })
   //refine diye custom validation kora hocche, jate update er somoy at least ekta field provide kora hoy
